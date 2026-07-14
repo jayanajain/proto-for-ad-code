@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishlink Admin — Ad Code Request Flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --surface-2:#FAFAFA; --border:#E4E4E7; --text:#18181B; --text-2:#71717A; --text-3:#A1A1AA;
+    --orange:#D97706; --orange-bg:#FFF7ED; --orange-fill:#EA8C2E; --blue:#2563EB; --green:#15803D; --green-fill:#3A9D5D;
+    --purple-bg:#EFE9FB; --purple-text:#6D3FC0; --grey-bg:#F1F1F3; --grey-text:#71717A;
+    --amber-bg:#FEF3C7; --amber-text:#92400E; --red-bg:#FEE2E2; --red-text:#B91C1C; --teal-bg:#DCFCE7; --teal-text:#15803D;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5;}
+  .mono{font-family:'IBM Plex Mono',monospace; font-size:12.5px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0; font-weight:700;}
+
+  #topbar{display:flex; justify-content:space-between; align-items:center; padding:10px 32px; background:#111113; color:#fff;}
+  .tb-left{font-size:12.5px; display:flex; gap:14px; align-items:center;}
+  .view-toggle{background:#27272A; color:#fff; border:1px solid #3A3A3E; border-radius:6px; padding:7px 12px; font-size:12.5px; cursor:pointer; font-weight:500;}
+  .view-toggle:hover{background:#333336;}
+
+  #navbar{display:flex; gap:8px; padding:14px 32px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+  .nav-btn{background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12.8px; font-weight:600; cursor:pointer; color:var(--text-2);}
+  .nav-btn.active{background:var(--text); color:#fff; border-color:var(--text);}
+  .nav-btn:hover:not(.active){background:var(--surface-2);}
+
+  #app{max-width:1200px; margin:0 auto; padding:28px 32px 90px;}
+  .page-title{font-size:24px; margin-bottom:4px;}
+  .subtext{color:var(--text-2); font-size:13px; margin-bottom:20px;}
+  .hr{border-bottom:1px solid var(--border); margin:18px 0;}
+
+  .btn{font-family:'Inter'; font-size:12.8px; font-weight:700; border-radius:8px; padding:9px 15px; cursor:pointer; border:1.5px solid transparent; white-space:nowrap;}
+  .btn-outline-orange{background:#fff; color:var(--orange); border-color:var(--orange);}
+  .btn-outline-orange:hover{background:var(--orange-bg);}
+  .btn-fill-orange{background:var(--orange-fill); color:#fff;}
+  .btn-fill-orange:hover{background:#DB7D1E;}
+  .btn-fill-green{background:var(--green-fill); color:#fff;}
+  .btn-outline-red{background:#fff; color:var(--red-text); border-color:var(--red-text);}
+  .btn-outline-red:hover{background:var(--red-bg);}
+  .btn-plain{background:#fff; color:var(--text-2); border-color:var(--border);}
+  .btn-plain:hover{background:var(--surface-2);}
+  .btn-sm{padding:6px 11px; font-size:11.8px;}
+  .btn:disabled{opacity:0.45; cursor:not-allowed;}
+
+  .card{background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:14px;}
+  .toggle-row{display:flex; justify-content:space-between; align-items:flex-start; gap:20px;}
+  .toggle{position:relative; width:42px; height:24px; border-radius:12px; background:#D4D4D8; cursor:pointer; flex-shrink:0;}
+  .toggle.on{background:var(--orange-fill);}
+  .toggle .knob{position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .15s;}
+  .toggle.on .knob{transform:translateX(18px);}
+
+  .stat-strip{display:flex; gap:10px; margin-top:14px;}
+  .stat-pill{background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px 16px; flex:1; text-align:center;}
+  .stat-pill .n{font-family:'Space Grotesk'; font-size:20px;}
+  .stat-pill .l{font-size:11px; color:var(--text-3); text-transform:uppercase;}
+
+  .chip{display:inline-block; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px; letter-spacing:0.02em;}
+  .chip-grey{background:var(--grey-bg); color:var(--grey-text);}
+  .chip-amber{background:var(--amber-bg); color:var(--amber-text);}
+  .chip-blue{background:#DBEAFE; color:#1D4ED8;}
+  .chip-green{background:var(--teal-bg); color:var(--teal-text);}
+  .chip-red{background:var(--red-bg); color:var(--red-text);}
+  .chip-purple{background:var(--purple-bg); color:var(--purple-text);}
+
+  .tabs{display:flex; gap:6px; margin-bottom:18px; background:var(--surface-2); border-radius:8px; padding:4px; width:fit-content;}
+  .tab{padding:9px 18px; border-radius:6px; font-size:12.8px; font-weight:700; cursor:pointer; color:var(--text-2);}
+  .tab.active{background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;}
+  .field select, .field input[type=text], .field input[type=number], .field textarea{
+    width:100%; border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:13.5px; font-family:'Inter';
+  }
+  .field textarea{min-height:60px; resize:vertical;}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+
+  .req-card{border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px;}
+  .req-card.rejected{opacity:0.6; background:var(--surface-2);}
+  .req-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .req-head .title{font-weight:700; font-size:13.5px;}
+  .req-meta{font-size:12px; color:var(--text-2); margin-bottom:10px;}
+  .req-status-row{display:flex; gap:8px; margin-bottom:10px; align-items:center;}
+  .req-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .inline-price{display:flex; gap:8px; align-items:center; margin-top:8px;}
+  .inline-price input{width:120px; border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:13px;}
+  .note{font-size:12.3px; color:var(--text-2); font-style:italic;}
+  .msg-banner{background:var(--red-bg); color:var(--red-text); border-radius:8px; padding:8px 12px; font-size:12.3px; margin-top:8px;}
+
+  .overlay{position:fixed; inset:0; background:rgba(15,15,16,0.5); display:flex; align-items:center; justify-content:center; z-index:100;}
+  .modal{background:#fff; border-radius:16px; width:480px; max-width:92vw;}
+  .modal-head{display:flex; justify-content:space-between; align-items:center; padding:20px 24px; border-bottom:1px solid var(--border);}
+  .modal-head h3{font-size:18px;}
+  .modal-close{cursor:pointer; font-size:20px; color:var(--text-2); background:none; border:none;}
+  .modal-body{padding:20px 24px;}
+  .modal-foot{padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px;}
+
+  .toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%); background:#111113; color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500; z-index:200;}
+
+  .phone-wrap{display:flex; justify-content:center; padding-top:10px;}
+  .phone{width:390px; background:#0F1115; border-radius:34px; padding:14px;}
+  .phone-screen{background:#F6F5F2; border-radius:24px; overflow:hidden; min-height:600px; display:flex; flex-direction:column;}
+  .phone-head{padding:14px 18px 10px; border-bottom:1px solid #E7E4DC;}
+  .phone-selector{margin:10px 18px 0;}
+  .phone-selector select{width:100%; padding:8px 10px; border-radius:8px; border:1px solid #DAD6CC; font-size:12.5px;}
+  .phone-body{padding:14px 18px; overflow-y:auto; flex:1;}
+  .ccard{background:#fff; border:1px solid #E7E4DC; border-radius:12px; padding:14px; margin-bottom:12px;}
+  .ccard.rejected{opacity:0.55;}
+  .ccard h4{font-size:13px; margin-bottom:2px;}
+  .ccard .sub{font-size:11.3px; color:#9C9A91; margin-bottom:10px; font-family:'IBM Plex Mono';}
+  .ccard p.msg{font-size:12.8px; margin:0 0 10px;}
+  .ccard input{width:100%; border:1px solid #DAD6CC; border-radius:8px; padding:9px 10px; font-size:12.8px; margin-bottom:8px;}
+  .ccard-btns{display:flex; gap:8px;}
+  .cbtn{flex:1; padding:9px; border-radius:8px; font-size:12.3px; font-weight:700; border:none; cursor:pointer;}
+  .cbtn.primary{background:#111113; color:#fff;}
+  .cbtn.secondary{background:#EEECE6; color:#57554C;}
+</style>
+</head>
+<body>
+<div id="topbar"></div>
+<div id="navbar"></div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ================= DATA ================= */
+const creators = [
+  { id:'cr1', name:'Aanya Kapoor', handle:'@aanya.kapoor' },
+  { id:'cr2', name:'Rohan Mehta', handle:'@rohanfit' },
+  { id:'cr3', name:'Simran Kaur', handle:'@simran.styles' },
+  { id:'cr4', name:'Devika Nair', handle:'@devika.nair' },
+  { id:'cr6', name:'Karan Malhotra', handle:'@karanmalhotra' },
+];
+
+const variant = { id:'v1', name:'Reels — Gym Demo', allowAdsCodes:false, adsCodeDays:5 };
+const variant2 = { id:'v2', name:'Static Carousel — Product Highlight', allowAdsCodes:false, adsCodeDays:5 };
+const variants = [variant, variant2];
+function getVariant(id){ return variants.find(v=>v.id===id); }
+
+const content = [
+  { id:'c1', creatorId:'cr1', variantId:'v1', caption:'Reel — leg day routine' },
+  { id:'c2', creatorId:'cr1', variantId:'v1', caption:'Reel — protein shake review' },
+  { id:'c3', creatorId:'cr2', variantId:'v1', caption:'Reel — gym bag essentials' },
+  { id:'c4', creatorId:'cr3', variantId:'v1', caption:'Carousel — post-workout fits' },
+  { id:'c5', creatorId:'cr4', variantId:'v1', caption:'Reel — try-on haul' },
+  { id:'c6', creatorId:'cr6', variantId:'v1', caption:'Reel — styling tips' },
+  { id:'c7', creatorId:'cr2', variantId:'v2', caption:'Carousel — supplement stack' },
+  { id:'c8', creatorId:'cr4', variantId:'v2', caption:'Carousel — travel gym kit' },
+  { id:'c9', creatorId:'cr3', variantId:'v2', caption:'Carousel — recovery routine' },
+];
+
+let idSeq = 200;
+const HOW_TO_SHARE_ADCODE_VIDEO = 'https://www.wishlink.com/creator-help/how-to-share-ad-code';
+let requests = [];
+
+/* ================= STATE ================= */
+let state = { view:'admin', screen:'variantSettings', creatorId:'cr1', tab:'negotiated', modal:null, modalCtx:null, creatorPreviewId:'cr1', bulkTab:'create', bulkSelected:new Set() };
+
+function eligibleForAccept(r){ return r.type==='NEGOTIATED' && r.state==='PROPOSED'; }
+function eligibleForAskCode(r){ return (r.type==='NEGOTIATED' && r.state==='FINALIZED') || (r.type==='FIXED' && r.state==='OPTED_IN'); }
+function applyAccept(r){ r.finalPrice = r.proposedPrice; finalizeNegotiated(r); }
+function priorCodeFor(contentId){
+  const list = requests.filter(r=>r.contentId===contentId && r.code).sort((a,b)=> (a.id<b.id?-1:1));
+  return list.length ? list[list.length-1].code : null;
+}
+function initialStateFor(type, contentId){
+  const inherited = priorCodeFor(contentId);
+  if(type==='NEGOTIATED') return { state:'AWAITING_OPT_IN', code:null, inheritedCode:inherited };
+  if(type==='FIXED') return { state:'AWAITING_OPT_IN', code:null, inheritedCode:inherited };
+  return inherited ? { state:'LIVE', code:inherited, inheritedCode:inherited } : { state:'CODE_REQUESTED', code:null, inheritedCode:inherited };
+}
+function finalizeNegotiated(r){
+  // price is settled (accepted as-is or admin set a final price) — binding, no creator opt-in
+  if(r.inheritedCode){ r.code = r.inheritedCode; r.state='LIVE'; }
+  else { r.state='FINALIZED'; }
+}
+
+/* ================= HELPERS ================= */
+function getCreator(id){ return creators.find(c=>c.id===id); }
+function getContent(id){ return content.find(c=>c.id===id); }
+function activeRequestFor(contentId){
+  const list = requests.filter(r=>r.contentId===contentId).sort((a,b)=> (a.id<b.id?-1:1));
+  const isClosed = r => r.state==='REJECTED' || r.state==='LIVE';
+  const open = list.filter(r=>!isClosed(r));
+  const active = open.length ? open[open.length-1] : null;
+  const history = list.filter(isClosed);
+  return { active, history };
+}
+function showToast(msg){
+  document.getElementById('toast-root').innerHTML = `<div class="toast">${msg}</div>`;
+  setTimeout(()=>{ document.getElementById('toast-root').innerHTML=''; }, 3000);
+}
+function notInScope(){ showToast('Not wired up in this prototype.'); }
+function typeChip(t){
+  if(t==='NEGOTIATED') return `<span class="chip chip-purple">NEGOTIATED</span>`;
+  if(t==='FIXED') return `<span class="chip chip-blue">FIXED</span>`;
+  if(t==='DIRECT') return `<span class="chip chip-grey">DIRECT</span>`;
+  return `<span class="chip chip-amber">VARIANT AUTO</span>`;
+}
+function stateLabel(r){
+  const map = {
+    AWAITING_PROPOSAL:['Awaiting creator price','chip-amber'], PROPOSED:['Price proposed — needs review','chip-amber'],
+    FINALIZED:['Final price set — ask for code','chip-amber'], OPTED_IN:['Opted in — needs accept','chip-amber'],
+    OPTED_OUT:['Creator declined','chip-red'],
+    AWAITING_OPT_IN:['Awaiting creator opt-in','chip-amber'], CODE_REQUESTED:['Awaiting code submission','chip-amber'],
+    LIVE:['Live','chip-green'], REJECTED:['Rejected','chip-red'],
+  };
+  const m = map[r.state] || [r.state,'chip-grey'];
+  return `<span class="chip ${m[1]}">${m[0]}</span>`;
+}
+function paymentChip(p){
+  if(p==='PAID') return `<span class="chip chip-green">PAID</span>`;
+  return `<span class="chip chip-grey">NOT PAID</span>`;
+}
+function canReject(r){ return r.state!=='REJECTED' && r.state!=='LIVE'; }
+
+/* ================= TOP + NAV ================= */
+function renderTopBar(){
+  document.getElementById('topbar').innerHTML = `
+    <div class="tb-left"><span>wishlink-admin.staging.wishlink.one</span><span class="mono" style="color:#F5A623;">/ ad-code-requests</span></div>
+    <button class="view-toggle" data-action="toggle-view">${state.view==='admin' ? '📱 View as Creator App' : '🖥 Back to Admin'}</button>`;
+}
+function renderNavBar(){
+  if(state.view==='creator'){ document.getElementById('navbar').innerHTML=''; return; }
+  const crumbs = [
+    `<button class="nav-btn ${state.screen==='variantSettings'?'active':''}" data-action="go-variant-settings">Variant Settings</button>`,
+    `<button class="nav-btn ${state.screen==='bulkConsole'?'active':''}" data-action="go-bulk-console">⚡ Bulk Requests Console</button>`
+  ].concat(creators.map(c=>`<button class="nav-btn ${state.screen==='creatorRequests'&&state.creatorId===c.id?'active':''}" data-action="go-creator" data-id="${c.id}">${c.name}</button>`));
+  document.getElementById('navbar').innerHTML = crumbs.join('');
+}
+
+/* ================= SCREEN: Bulk Requests Console (cross-variant) ================= */
+function renderBulkConsole(){
+  return `
+    <h1 class="page-title">Bulk Requests Console</h1>
+    <div class="subtext">Spans every variant in this campaign — raise, accept, reject, or ask for ad code across many rows at once.</div>
+    <div class="tabs">
+      <div class="tab ${state.bulkTab==='create'?'active':''}" data-action="set-bulk-tab" data-val="create">＋ Create Requests</div>
+      <div class="tab ${state.bulkTab==='manage'?'active':''}" data-action="set-bulk-tab" data-val="manage">⚙ Manage Existing Requests</div>
+    </div>
+    ${state.bulkTab==='create' ? renderBulkCreateTab() : renderBulkManageTab()}
+  `;
+}
+
+function bulkRowMeta(c){
+  const cr = getCreator(c.creatorId); const v = getVariant(c.variantId);
+  return `<td>${v.name}</td><td>${cr.name}</td><td>${c.caption} <span class="mono" style="color:var(--text-3);">(${c.id})</span></td>`;
+}
+
+function renderBulkCreateTab(){
+  const eligible = content.filter(c=>!activeRequestFor(c.id).active);
+  const rows = eligible.map(c=>`
+    <tr>
+      <td style="width:36px;"><input type="checkbox" data-action="toggle-bulk-row" data-id="${c.id}" ${state.bulkSelected.has(c.id)?'checked':''}></td>
+      ${bulkRowMeta(c)}
+    </tr>`).join('');
+  const selCount = eligible.filter(c=>state.bulkSelected.has(c.id)).length;
+  const allChecked = eligible.length>0 && eligible.every(c=>state.bulkSelected.has(c.id));
+
+  return `
+    <div class="card">
+      <div style="font-weight:700; font-size:14.5px; margin-bottom:12px;">Apply the same terms to every selected post</div>
+      <div class="form-grid">
+        <div class="field"><label>Request type</label>
+          <select id="bulk-create-type">
+            <option value="NEGOTIATED">Negotiated</option>
+            <option value="FIXED">Fixed</option>
+            <option value="DIRECT">Direct</option>
+          </select>
+        </div>
+        <div class="field"><label>Number of days</label><input type="number" id="bulk-create-days" placeholder="e.g. 7"></div>
+        <div class="field" id="bulk-create-price-field" style="display:none;"><label>Fixed price (₹)</label><input type="number" id="bulk-create-price"></div>
+      </div>
+      <div class="req-actions">
+        <button class="btn btn-fill-orange" data-action="bulk-create-shared" ${selCount===0?'disabled':''}>Create ${selCount} Request${selCount!==1?'s':''}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar-row" style="margin:0 0 4px;">
+        <div style="font-weight:700; font-size:13.8px;">Posts without an active request (${eligible.length})</div>
+      </div>
+      <table>
+        <thead><tr><th><input type="checkbox" data-action="toggle-bulk-all" data-scope="create" ${allChecked?'checked':''}></th><th>Variant</th><th>Creator</th><th>Post</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="4" class="note">Nothing eligible — every post already has an active request.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderBulkManageTab(){
+  const managed = content.filter(c=>activeRequestFor(c.id).active);
+  const rows = managed.map(c=>{
+    const r = activeRequestFor(c.id).active;
+    return `
+      <tr>
+        <td style="width:36px;"><input type="checkbox" data-action="toggle-bulk-row" data-id="${c.id}" ${state.bulkSelected.has(c.id)?'checked':''}></td>
+        ${bulkRowMeta(c)}
+        <td>${typeChip(r.type)}</td>
+        <td>${stateLabel(r)}</td>
+        <td class="mono">${termsSummary(r)}</td>
+      </tr>`;
+  }).join('');
+  const selectedContent = managed.filter(c=>state.bulkSelected.has(c.id));
+  const acceptCount = selectedContent.filter(c=>eligibleForAccept(activeRequestFor(c.id).active)).length;
+  const rejectCount = selectedContent.filter(c=>canReject(activeRequestFor(c.id).active)).length;
+  const askCount = selectedContent.filter(c=>eligibleForAskCode(activeRequestFor(c.id).active)).length;
+  const allChecked = managed.length>0 && managed.every(c=>state.bulkSelected.has(c.id));
+
+  return `
+    <div class="card">
+      <div class="req-actions">
+        <button class="btn btn-fill-orange" data-action="bulk-accept" ${acceptCount===0?'disabled':''}>Accept Selected ${acceptCount?`(${acceptCount} eligible)`:''}</button>
+        <button class="btn btn-outline-red" data-action="open-bulk-reject" ${rejectCount===0?'disabled':''}>Reject Selected ${rejectCount?`(${rejectCount} eligible)`:''}</button>
+        <button class="btn btn-outline-orange" data-action="bulk-askcode" ${askCount===0?'disabled':''}>Ask for Ad Code ${askCount?`(${askCount} eligible)`:''}</button>
+      </div>
+      <div class="note" style="display:block; margin-top:10px;">Each button only acts on the subset of your selection that's actually in a valid state for it — the rest are skipped and reported, never silently ignored.</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; font-size:13.8px; margin-bottom:4px;">Posts with an active request (${managed.length})</div>
+      <table>
+        <thead><tr><th><input type="checkbox" data-action="toggle-bulk-all" data-scope="manage" ${allChecked?'checked':''}></th><th>Variant</th><th>Creator</th><th>Post</th><th>Type</th><th>State</th><th>Terms</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" class="note">Nothing has an active request right now.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ================= MODAL: Bulk Reject ================= */
+function renderBulkRejectModal(){
+  const managed = content.filter(c=>activeRequestFor(c.id).active && state.bulkSelected.has(c.id) && canReject(activeRequestFor(c.id).active));
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" data-action="close-modal-bg">
+      <div class="modal">
+        <div class="modal-head"><h3>Reject ${managed.length} selected request(s)</h3><button class="modal-close" data-action="close-modal">×</button></div>
+        <div class="modal-body">
+          <div class="note" style="display:block; margin-bottom:12px;">One shared message applies to all of them. Rows already Rejected or already Live (code submitted) in your selection are skipped automatically.</div>
+          <div class="field"><label>Message to creators (optional)</label><textarea id="bulk-reject-msg"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-plain" data-action="close-modal">Cancel</button>
+          <button class="btn btn-outline-red" data-action="confirm-bulk-reject">Confirm Reject</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderVariantSettings(){
+  const blanketReqs = requests.filter(r=>r.type==='VARIANT_BLANKET');
+  const submitted = blanketReqs.filter(r=>r.state==='LIVE').length;
+  const live = blanketReqs.filter(r=>r.state==='LIVE').length;
+  return `
+    <h1 class="page-title">Variant Settings — ${variant.name}</h1>
+    <div class="subtext">Optional Module</div>
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:700; font-size:14.5px; margin-bottom:4px;">Allow Ads Codes</div>
+          <div class="subtext" style="margin:0;">When on, every approved content in this variant automatically requests an ad code from the creator — no separate pricing step, it's part of the deliverable.</div>
+        </div>
+        <div class="toggle ${variant.allowAdsCodes?'on':''}" data-action="toggle-allow-ads"><div class="knob"></div></div>
+      </div>
+      ${variant.allowAdsCodes ? `
+        <div class="hr"></div>
+        <div class="field" style="max-width:220px;">
+          <label>Number of days</label>
+          <input type="number" value="${variant.adsCodeDays}" data-action="notinscope" readonly>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-pill"><div class="n">${blanketReqs.length}</div><div class="l">Requested</div></div>
+          <div class="stat-pill"><div class="n">${submitted}</div><div class="l">Submitted</div></div>
+          <div class="stat-pill"><div class="n">${live}</div><div class="l">Live</div></div>
+        </div>
+      ` : `<div class="note" style="margin-top:12px; display:block;">Off — approved content in this variant will not trigger ad code requests automatically.</div>`}
+    </div>`;
+}
+
+/* ================= SCREEN: Creator Ads Requests ================= */
+function renderCreatorRequests(){
+  const cr = getCreator(state.creatorId);
+  const myContent = content.filter(c=>c.creatorId===cr.id);
+  const tabTypes = state.tab==='negotiated' ? ['NEGOTIATED','FIXED'] : ['DIRECT','VARIANT_BLANKET'];
+
+  const cards = myContent.map(ct=>{
+    const { active, history } = activeRequestFor(ct.id);
+    const relevantActive = active && tabTypes.includes(active.type) ? active : null;
+    const relevantHistory = history.filter(h=>tabTypes.includes(h.type));
+    if(!relevantActive && relevantHistory.length===0) return '';
+    return `
+      <div style="margin-bottom:22px;">
+        <div style="font-weight:700; font-size:13.8px; margin-bottom:8px;">${ct.caption} <span class="mono" style="color:var(--text-3); font-weight:400;">(${ct.id})</span></div>
+        ${relevantHistory.map(h=>renderRequestCard(h, ct)).join('')}
+        ${relevantActive ? renderRequestCard(relevantActive, ct) : `<div class="note">No active request on this content in this tab. <span class="btn-plain" style="cursor:pointer; text-decoration:underline;" data-action="quick-create" data-content="${ct.id}">+ Create one</span></div>`}
+      </div>`;
+  }).join('');
+
+  return `
+    <h1 class="page-title">Ads Requests — ${cr.name}</h1>
+    <div class="subtext">${cr.handle}</div>
+    <div class="tabs">
+      <div class="tab ${state.tab==='negotiated'?'active':''}" data-action="set-tab" data-val="negotiated">💬 Negotiated Requests</div>
+      <div class="tab ${state.tab==='direct'?'active':''}" data-action="set-tab" data-val="direct">⚡ Direct Ad Requests</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; font-size:14.5px; margin-bottom:14px;">＋ Create new ads request</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Content</label>
+          <select id="new-req-content">${myContent.map(c=>`<option value="${c.id}">${c.caption}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label>Number of days</label>
+          <input type="number" id="new-req-days" placeholder="e.g. 7">
+        </div>
+        ${state.tab==='negotiated' ? `
+        <div class="field">
+          <label>Pricing type</label>
+          <select id="new-req-pricing">
+            <option value="NEGOTIABLE">Negotiable</option>
+            <option value="FIXED">Fixed</option>
+          </select>
+        </div>` : `<div></div>`}
+      </div>
+      ${state.tab==='negotiated' ? `<div class="field" id="fixed-price-field" style="display:none; max-width:220px;"><label>Fixed price (₹)</label><input type="number" id="new-req-price"></div>` : ''}
+      <button class="btn btn-fill-orange" data-action="create-request">Create request</button>
+    </div>
+    <div class="hr"></div>
+    ${cards || '<div class="note">No requests yet on this tab for this creator.</div>'}
+  `;
+}
+
+function termsSummary(r){
+  if(r.type==='NEGOTIATED'){
+    if(r.finalPrice!=null) return `₹${r.finalPrice} for ${r.days} days`;
+    if(r.proposedPrice!=null) return `Proposed ₹${r.proposedPrice} for ${r.days} days`;
+    return `${r.days} days — no price proposed yet`;
+  }
+  if(r.type==='FIXED') return `₹${r.finalPrice} for ${r.days} days`;
+  return `${r.days} days`;
+}
+
+function renderRequestCard(r, ct){
+  const isRejected = r.state==='REJECTED';
+  const isClosedLive = !isRejected && r.state==='LIVE';
+  const inheritedNote = r.inheritedCode ? `<div class="note" style="display:block; margin-bottom:8px;">Reusing ad code <span class="mono">${r.inheritedCode}</span> already on file for this post — the creator won't be asked to submit again.</div>` : '';
+  let body = '';
+  if(r.type==='NEGOTIATED'){
+    if(r.state==='AWAITING_OPT_IN') body = `<div class="note">Waiting on creator to opt in before we ask for their price.</div>`;
+    else if(r.state==='OPTED_OUT') body = `<div class="msg-banner">Creator declined to negotiate. This request is dead — reject and raise a fresh one.</div>`;
+    else if(r.state==='AWAITING_PROPOSAL') body = `<div class="note">Waiting on the creator to propose a price.</div>`;
+    else if(r.state==='PROPOSED') body = `
+      <div class="req-meta">Creator proposed <strong>₹${r.proposedPrice}</strong> for ${r.days} days.</div>
+      <div class="req-actions">
+        <button class="btn btn-fill-orange btn-sm" data-action="accept-as-is" data-id="${r.id}">Accept</button>
+        <button class="btn btn-outline-orange btn-sm" data-action="show-final-price-input" data-id="${r.id}">Set final price</button>
+      </div>
+      <div class="inline-price" id="counter-input-${r.id}" style="display:none;">
+        <input type="number" id="counter-val-${r.id}" placeholder="Final price">
+        <button class="btn btn-fill-orange btn-sm" data-action="submit-final-price" data-id="${r.id}">Confirm final price</button>
+      </div>
+      <div class="note" style="margin-top:6px;">Whichever way this goes, it's binding — no opt-in step for the creator.</div>`;
+    else if(r.state==='FINALIZED') body = `<div class="req-meta">Final price: <strong>₹${r.finalPrice}</strong> for ${r.days} days.</div><div class="req-actions"><button class="btn btn-fill-orange btn-sm" data-action="ask-for-code" data-id="${r.id}">Ask for ad code</button></div>`;
+  } else if(r.type==='FIXED'){
+    if(r.state==='AWAITING_OPT_IN') body = `<div class="note">₹${r.finalPrice} for ${r.days} days — waiting on creator to opt in.</div>`;
+    else if(r.state==='OPTED_OUT') body = `<div class="msg-banner">Creator declined ₹${r.finalPrice}. This request is dead — reject and raise a fresh one.</div>`;
+    else if(r.state==='OPTED_IN') body = `<div class="req-actions"><button class="btn btn-fill-orange btn-sm" data-action="ask-for-code" data-id="${r.id}">Ask for ad code</button></div>`;
+  } else if(r.type==='DIRECT' || r.type==='VARIANT_BLANKET'){
+    if(r.state==='CODE_REQUESTED') body = `<div class="note">Waiting on creator to submit ad code. Their card includes the "how to share" video link.</div>`;
+  }
+  if(r.state==='CODE_REQUESTED' && !body) body = `<div class="note">Waiting on creator to submit ad code. Their card includes the "how to share" video link.</div>`;
+  if(r.state==='LIVE') body = `<div class="note">Live for ${r.days} days.</div>`;
+  if(isRejected) body = `<div class="req-meta">Was: ${termsSummary(r)}</div><div class="msg-banner">Rejected${r.rejectMessage ? ': '+r.rejectMessage : ' (no message given)'}</div>`;
+  body = inheritedNote + body;
+  const codeEditor = (r.state==='CODE_REQUESTED' || r.state==='LIVE') ? `
+    <div class="field" style="margin-top:8px; max-width:280px;">
+      <label>Ad code (editable any time)</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="admin-code-${r.id}" value="${r.code||''}" placeholder="Not submitted yet" class="mono" style="flex:1; border:1px solid var(--border); border-radius:8px; padding:7px 9px;">
+        <button class="btn btn-plain btn-sm" data-action="save-admin-code" data-id="${r.id}">Save</button>
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="req-card ${isRejected?'rejected':''}">
+      <div class="req-head">
+        <div class="title">${r.id.toUpperCase()} ${typeChip(r.type)}</div>
+        ${!isRejected && canReject(r) ? `<button class="btn btn-outline-red btn-sm" data-action="open-reject" data-id="${r.id}">Reject</button>` : ''}
+      </div>
+      <div class="req-status-row">${stateLabel(r)} ${r.state==='LIVE' ? paymentChip(r.paymentStatus) : ''}
+      </div>
+      ${body}
+      ${codeEditor}
+      ${(isRejected||isClosedLive) ? `<div class="note" style="display:block; margin-top:8px;">In case a top-up is needed, raise a fresh request above for the additional days and price — the creator will still be paid for the duration already agreed here.</div>` : ''}
+    </div>`;
+}
+
+/* ================= MODAL: Reject ================= */
+function renderRejectModal(){
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" data-action="close-modal-bg">
+      <div class="modal">
+        <div class="modal-head"><h3>Reject request</h3><button class="modal-close" data-action="close-modal">×</button></div>
+        <div class="modal-body">
+          <div class="note" style="display:block; margin-bottom:12px;">This is only available before a code is submitted. Once the creator shares an ad code, this request can no longer be rejected — you'd raise a fresh request on the same content instead.</div>
+          <div class="field"><label>Message to creator (optional)</label><textarea id="reject-msg" placeholder="Let them know why, if useful."></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-plain" data-action="close-modal">Cancel</button>
+          <button class="btn btn-outline-red" data-action="confirm-reject" data-id="${state.modalCtx}">Confirm Reject</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ================= MODAL: Confirm blanket toggle ================= */
+function renderBlanketConfirmModal(){
+  const allInVariant = content.filter(c=>c.variantId===variant.id);
+  const eligible = allInVariant.filter(c=>!activeRequestFor(c.id).active);
+  const blocked = allInVariant.filter(c=>activeRequestFor(c.id).active);
+
+  const blockedRows = blocked.map(c=>{
+    const r = activeRequestFor(c.id).active; const cr = getCreator(c.creatorId);
+    return `<div class="req-meta">${cr.name} — ${c.caption} — <strong>${typeChip(r.type)} ${stateLabel(r)}</strong>, not touched</div>`;
+  }).join('');
+
+  document.getElementById('modal-root').innerHTML = `
+    <div class="overlay" data-action="close-modal-bg">
+      <div class="modal">
+        <div class="modal-head"><h3>Enable Allow Ads Codes</h3><button class="modal-close" data-action="close-modal">×</button></div>
+        <div class="modal-body">
+          <div class="note" style="display:block; margin-bottom:14px;">This will immediately trigger ad code requests for <strong>${eligible.length} creator(s)</strong> with approved content and no existing request. Every future approval in this variant will trigger one automatically too.</div>
+          ${blocked.length ? `
+            <div class="msg-banner" style="margin-bottom:14px;">
+              <strong>${blocked.length} creator(s) will be skipped</strong> — they already have a live request (negotiated, fixed, or otherwise). Allow Ads Codes only applies where nothing has been raised yet. To bring one of these under the blanket instead, reject their existing request first, then re-run this.
+              <div style="margin-top:8px;">${blockedRows}</div>
+            </div>` : ''}
+          <div class="field"><label>Number of days</label><input type="number" id="blanket-days" value="5"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-plain" data-action="close-modal">Cancel</button>
+          <button class="btn btn-fill-orange" data-action="confirm-blanket" ${eligible.length===0?'disabled':''}>Confirm — trigger ${eligible.length} request(s)</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ================= CREATOR APP ================= */
+function renderCreatorApp(){
+  const cr = getCreator(state.creatorPreviewId);
+  const myContent = content.filter(c=>c.creatorId===cr.id);
+  const options = creators.map(c=>`<option value="${c.id}" ${c.id===cr.id?'selected':''}>${c.name}</option>`).join('');
+
+  const cards = myContent.map(ct=>{
+    const { active, history } = activeRequestFor(ct.id);
+    let html = history.map(h=>{
+      if(h.state==='REJECTED'){
+        return `<div class="ccard rejected"><h4>${ct.caption}</h4><div class="sub">${h.type} · rejected</div><p class="msg">Was: ${termsSummary(h)}</p><p class="msg">${h.rejectMessage || 'Request was withdrawn.'}</p></div>`;
+      }
+      return `<div class="ccard"><h4>${ct.caption}</h4><div class="sub">${h.type} · completed</div><p class="msg">Ad code ${h.code} ran for ${h.days} days — paid out.</p></div>`;
+    }).join('');
+    if(active) html += renderCreatorCard(active, ct);
+    return html;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen">
+      <div class="phone-head"><h3>Ad Code Requests</h3></div>
+      <div class="phone-selector"><select data-action="switch-preview-creator">${options}</select></div>
+      <div class="phone-body">${cards || '<div class="note" style="display:block;text-align:center;padding:30px;">Nothing here yet.</div>'}</div>
+    </div></div></div>`;
+}
+
+function renderCreatorCard(r, ct){
+  let inner = '';
+  if(r.type==='NEGOTIATED'){
+    if(r.state==='AWAITING_OPT_IN') inner = `<p class="msg">Wishlink wants to negotiate an ad code for ${r.days} days. Opt in to share your price?</p><div class="ccard-btns"><button class="cbtn primary" data-action="creator-optin" data-id="${r.id}">Opt in</button><button class="cbtn secondary" data-action="creator-optout" data-id="${r.id}">Decline</button></div>`;
+    else if(r.state==='OPTED_OUT') inner = `<p class="msg">You declined.</p>`;
+    else if(r.state==='AWAITING_PROPOSAL') inner = `<input type="number" id="propose-${r.id}" placeholder="Your price for ${r.days} days"><div class="ccard-btns"><button class="cbtn primary" data-action="creator-propose" data-id="${r.id}">Send price</button></div>`;
+    else if(r.state==='PROPOSED') inner = `<p class="msg">You proposed ₹${r.proposedPrice}. Waiting on Wishlink to respond.</p>`;
+    else if(r.state==='FINALIZED') inner = `<p class="msg">Final price: ₹${r.finalPrice} for ${r.days} days. We'll ask you to share your ad code shortly.</p>`;
+  } else if(r.type==='FIXED'){
+    if(r.state==='AWAITING_OPT_IN') inner = `<p class="msg">₹${r.finalPrice} for ${r.days} days.</p><div class="ccard-btns"><button class="cbtn primary" data-action="creator-optin" data-id="${r.id}">Accept</button><button class="cbtn secondary" data-action="creator-optout" data-id="${r.id}">Decline</button></div>`;
+    else if(r.state==='OPTED_OUT') inner = `<p class="msg">You declined.</p>`;
+    else if(r.state==='OPTED_IN') inner = `<p class="msg">Waiting on Wishlink to ask for your ad code.</p>`;
+  }
+  if(r.state==='CODE_REQUESTED') inner = `<a href="${HOW_TO_SHARE_ADCODE_VIDEO}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#1D4ED8;text-decoration:underline;margin-bottom:10px;">▶ How to generate &amp; share your ad code</a><input type="text" id="code-${r.id}" placeholder="Paste ad code / partnership ID"><div class="ccard-btns"><button class="cbtn primary" data-action="creator-submit-code" data-id="${r.id}">Submit code</button></div>`;
+  if(r.state==='LIVE') inner = `<p class="msg">Your ad is live with code <strong>${r.code}</strong> for ${r.days} days.</p>`;
+  const repeatBadge = r.inheritedCode ? `<div style="font-size:11px; font-weight:700; color:#B07A15; margin-bottom:4px;">🔁 Repeat request on this post — your existing ad code carries over, no need to resubmit</div>` : '';
+  return `<div class="ccard"><h4>${ct.caption}</h4><div class="sub">${r.type} · ${r.days} days</div>${repeatBadge}${inner}</div>`;
+}
+
+/* ================= MAIN RENDER ================= */
+function render(){
+  renderTopBar(); renderNavBar();
+  if(state.view==='creator'){ renderCreatorApp(); document.getElementById('modal-root').innerHTML=''; return; }
+  let html='';
+  if(state.screen==='variantSettings') html = renderVariantSettings();
+  else if(state.screen==='creatorRequests') html = renderCreatorRequests();
+  else if(state.screen==='bulkConsole') html = renderBulkConsole();
+  document.getElementById('app').innerHTML = html;
+  if(state.modal==='reject') renderRejectModal();
+  else if(state.modal==='blanketConfirm') renderBlanketConfirmModal();
+  else if(state.modal==='bulkReject') renderBulkRejectModal();
+  else document.getElementById('modal-root').innerHTML='';
+
+  const pricingSel = document.getElementById('new-req-pricing');
+  if(pricingSel){
+    pricingSel.addEventListener('change', ()=>{
+      document.getElementById('fixed-price-field').style.display = pricingSel.value==='FIXED' ? 'block' : 'none';
+    });
+  }
+  const bulkTypeSel = document.getElementById('bulk-create-type');
+  if(bulkTypeSel){
+    bulkTypeSel.addEventListener('change', ()=>{
+      document.getElementById('bulk-create-price-field').style.display = bulkTypeSel.value==='FIXED' ? 'block' : 'none';
+    });
+  }
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-action]');
+  if(!t) return;
+  const a = t.dataset.action;
+
+  if(a==='notinscope'){ notInScope(); return; }
+  if(a==='switch-preview-creator'){ return; }
+  if(a==='toggle-view'){ state.view = state.view==='admin'?'creator':'admin'; }
+  else if(a==='go-variant-settings'){ state.screen='variantSettings'; }
+  else if(a==='go-creator'){ state.screen='creatorRequests'; state.creatorId=t.dataset.id; state.tab='negotiated'; }
+  else if(a==='go-bulk-console'){ state.screen='bulkConsole'; state.bulkSelected=new Set(); }
+  else if(a==='set-bulk-tab'){ state.bulkTab=t.dataset.val; state.bulkSelected=new Set(); }
+  else if(a==='toggle-bulk-row'){
+    if(state.bulkSelected.has(t.dataset.id)) state.bulkSelected.delete(t.dataset.id);
+    else state.bulkSelected.add(t.dataset.id);
+  }
+  else if(a==='toggle-bulk-all'){
+    const list = t.dataset.scope==='create' ? content.filter(c=>!activeRequestFor(c.id).active) : content.filter(c=>activeRequestFor(c.id).active);
+    const allSelected = list.length>0 && list.every(c=>state.bulkSelected.has(c.id));
+    list.forEach(c=> allSelected ? state.bulkSelected.delete(c.id) : state.bulkSelected.add(c.id));
+  }
+  else if(a==='bulk-create-shared'){
+    const type = document.getElementById('bulk-create-type').value;
+    const days = parseInt(document.getElementById('bulk-create-days').value)||5;
+    const price = type==='FIXED' ? (parseInt(document.getElementById('bulk-create-price').value)||0) : null;
+    let n=0;
+    state.bulkSelected.forEach(cid=>{
+      if(activeRequestFor(cid).active) return; // safety: skip if somehow already has one
+      idSeq++;
+      const init = initialStateFor(type, cid);
+      requests.push({ id:'r'+idSeq, contentId:cid, type,
+        days, pricingType: type==='FIXED'?'FIXED':(type==='NEGOTIATED'?'NEGOTIABLE':null),
+        proposedPrice:null, finalPrice: type==='FIXED'?price:null,
+        state: init.state, paymentStatus:'NOT_PAID', rejectMessage:null, code:init.code, inheritedCode:init.inheritedCode });
+      n++;
+    });
+    state.bulkSelected=new Set();
+    showToast(`Created ${n} request(s).`);
+  }
+  else if(a==='bulk-accept'){
+    let done=0, skipped=0;
+    state.bulkSelected.forEach(cid=>{
+      const r = activeRequestFor(cid).active;
+      if(r && eligibleForAccept(r)){ applyAccept(r); done++; } else if(r) skipped++;
+    });
+    showToast(`Accepted ${done} — skipped ${skipped} not eligible.`);
+    state.bulkSelected=new Set();
+  }
+  else if(a==='bulk-askcode'){
+    let done=0, skipped=0;
+    state.bulkSelected.forEach(cid=>{
+      const r = activeRequestFor(cid).active;
+      if(r && eligibleForAskCode(r)){ r.state='CODE_REQUESTED'; done++; } else if(r) skipped++;
+    });
+    showToast(`Asked for code on ${done} — skipped ${skipped} not eligible.`);
+    state.bulkSelected=new Set();
+  }
+  else if(a==='open-bulk-reject'){ state.modal='bulkReject'; }
+  else if(a==='confirm-bulk-reject'){
+    const msg = document.getElementById('bulk-reject-msg').value.trim() || null;
+    let done=0, skipped=0;
+    state.bulkSelected.forEach(cid=>{
+      const r = activeRequestFor(cid).active;
+      if(r && canReject(r)){ r.state='REJECTED'; r.rejectMessage=msg; done++; } else if(r) skipped++;
+    });
+    showToast(`Rejected ${done} — skipped ${skipped} not eligible.`);
+    state.modal=null; state.bulkSelected=new Set();
+  }
+  else if(a==='set-tab'){ state.tab=t.dataset.val; }
+  else if(a==='toggle-allow-ads'){
+    if(!variant.allowAdsCodes){ state.modal='blanketConfirm'; }
+    else { variant.allowAdsCodes=false; showToast('Allow Ads Codes turned off.'); }
+  }
+  else if(a==='confirm-blanket'){
+    const days = parseInt(document.getElementById('blanket-days').value)||5;
+    variant.allowAdsCodes=true; variant.adsCodeDays=days;
+    const eligible = content.filter(c=>c.variantId===variant.id).filter(c=>!activeRequestFor(c.id).active);
+    eligible.forEach(c=>{
+      idSeq++;
+      const init = initialStateFor('VARIANT_BLANKET', c.id);
+      requests.push({ id:'r'+idSeq, contentId:c.id, type:'VARIANT_BLANKET', days, pricingType:null, proposedPrice:null, finalPrice:null, state:init.state, paymentStatus:'NOT_PAID', rejectMessage:null, code:init.code, inheritedCode:init.inheritedCode });
+    });
+    showToast(`Enabled — triggered ${eligible.length} ad code request(s).`);
+    state.modal=null;
+  }
+  else if(a==='create-request'){
+    const contentId = document.getElementById('new-req-content').value;
+    const days = parseInt(document.getElementById('new-req-days').value)||5;
+    const existing = activeRequestFor(contentId).active;
+    if(existing){
+      showToast(`Blocked — this content already has an active request (${existing.state}). Reject it first before raising a new one.`);
+      render(); return;
+    }
+    const prior = priorCodeFor(contentId);
+    if(state.tab==='direct'){
+      idSeq++; const init = initialStateFor('DIRECT', contentId);
+      requests.push({ id:'r'+idSeq, contentId, type:'DIRECT', days, pricingType:null, proposedPrice:null, finalPrice:null, state:init.state, paymentStatus:'NOT_PAID', rejectMessage:null, code:init.code, inheritedCode:init.inheritedCode });
+      showToast(prior ? 'Direct ad request created — reused existing code, live immediately.' : 'Direct ad request created — creator can submit code now.');
+    } else {
+      const pricing = document.getElementById('new-req-pricing').value;
+      if(pricing==='FIXED'){
+        const price = parseInt(document.getElementById('new-req-price').value)||0;
+        idSeq++; const init = initialStateFor('FIXED', contentId);
+        requests.push({ id:'r'+idSeq, contentId, type:'FIXED', days, pricingType:'FIXED', proposedPrice:null, finalPrice:price, state:init.state, paymentStatus:'NOT_PAID', rejectMessage:null, code:init.code, inheritedCode:init.inheritedCode });
+      } else {
+        idSeq++; const init = initialStateFor('NEGOTIATED', contentId);
+        requests.push({ id:'r'+idSeq, contentId, type:'NEGOTIATED', days, pricingType:'NEGOTIABLE', proposedPrice:null, finalPrice:null, state:init.state, paymentStatus:'NOT_PAID', rejectMessage:null, code:init.code, inheritedCode:init.inheritedCode });
+      }
+      showToast(prior ? `Request created — will reuse ad code ${prior} once finalized, no resubmission needed.` : 'Request created.');
+    }
+  }
+  else if(a==='quick-create'){
+    const contentId = t.dataset.content;
+    const sel = document.getElementById('new-req-content');
+    if(sel){
+      sel.value = contentId;
+      sel.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    showToast('Selected this post above — set the days and pricing type, then hit Create request.');
+    return;
+  }
+  else if(a==='accept-as-is'){
+    const r = requests.find(r=>r.id===t.dataset.id); r.finalPrice=r.proposedPrice; finalizeNegotiated(r);
+    showToast(r.state==='LIVE' ? "Accepted — reused existing ad code, now live." : "Accepted creator's price — final, awaiting ask for code.");
+  }
+  else if(a==='show-final-price-input'){
+    const el = document.getElementById('counter-input-'+t.dataset.id);
+    el.style.display = el.style.display==='none' ? 'flex' : 'none';
+    return;
+  }
+  else if(a==='submit-final-price'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    r.finalPrice = parseInt(document.getElementById('counter-val-'+r.id).value)||0;
+    finalizeNegotiated(r);
+    showToast(r.state==='LIVE' ? 'Final price set — reused existing ad code, now live.' : 'Final price set — binding, awaiting ask for code.');
+  }
+  else if(a==='ask-for-code'){ const r = requests.find(r=>r.id===t.dataset.id); r.state='CODE_REQUESTED'; showToast('Asked creator for ad code.'); }
+  else if(a==='save-admin-code'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    const val = document.getElementById('admin-code-'+r.id).value.trim();
+    r.code = val || null;
+    if(val && r.state==='CODE_REQUESTED') r.state='LIVE';
+    showToast('Ad code updated.');
+  }
+  else if(a==='open-reject'){ state.modal='reject'; state.modalCtx=t.dataset.id; }
+  else if(a==='confirm-reject'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    r.rejectMessage = document.getElementById('reject-msg').value.trim() || null;
+    r.state='REJECTED';
+    showToast('Request rejected.'); state.modal=null;
+  }
+  else if(a==='close-modal' || a==='close-modal-bg'){ if(a==='close-modal-bg' && e.target!==t) return; state.modal=null; }
+  else if(a==='creator-propose'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    r.proposedPrice = parseInt(document.getElementById('propose-'+r.id).value)||0;
+    r.state='PROPOSED'; showToast('Price proposed.');
+  }
+  else if(a==='creator-optin'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    if(r.type==='NEGOTIATED'){ r.state='AWAITING_PROPOSAL'; showToast('Opted in — now share your price.'); }
+    else if(r.inheritedCode){ r.code=r.inheritedCode; r.state='LIVE'; showToast('Accepted — reused existing ad code, now live.'); }
+    else { r.state='OPTED_IN'; showToast('Opted in.'); }
+  }
+  else if(a==='creator-optout'){ const r = requests.find(r=>r.id===t.dataset.id); r.state='OPTED_OUT'; showToast('Declined.'); }
+  else if(a==='creator-submit-code'){
+    const r = requests.find(r=>r.id===t.dataset.id);
+    r.code = document.getElementById('code-'+r.id).value.trim() || 'CODE-'+Math.floor(Math.random()*90000+10000);
+    r.state='LIVE'; showToast('Ad code submitted — now live.');
+  }
+
+  render();
+});
+
+document.addEventListener('change', (e)=>{
+  if(e.target.dataset.action==='switch-preview-creator'){ state.creatorPreviewId = e.target.value; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
